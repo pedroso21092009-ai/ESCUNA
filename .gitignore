@@ -1,0 +1,51 @@
+*.iml
+.gradle
+.gradle-user-local/
+/local.properties
+local.properties
+.idea/
+.vscode/
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+app/build/
+prdownloader/build/
+jni/obj/
+jni/libs/
+migration_backups/
+*.apk
+*.aab
+*.zip
+*.log
+*_logcat.txt
+*_log.txt
+*_pid.txt
+*_report.txt
+xyron_*.png
+app/*.jks
+app/*.keystore
+
+# Prebuilt binaries: keep local only when building a runnable APK.
+# Do not publish these in a source-only release.
+app/src/main/jniLibs/**/*.so
+jni/**/*.a
+app/libs/*.aar
+app/libs/*.jar
+
+# Arquivos privados e credenciais
+.env
+.env.*
+*.keystore
+*.jks
+secrets/
+
+# Backups locais
+_backup_*/

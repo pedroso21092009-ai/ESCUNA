@@ -1,0 +1,660 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/home_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- ETAPA 1 (ESCUNA): arte de fundo em tela cheia -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/home_bg_escuna" />
+
+    <!-- ETAPA 1 (ESCUNA): logo no topo, centralizado -->
+    <ImageView
+        android:id="@+id/home_logo_escuna"
+        android:layout_width="wrap_content"
+        android:layout_height="120dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="12dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="Escuna Online"
+        android:scaleType="fitCenter"
+        android:src="@drawable/home_logo_escuna" />
+
+    <!-- ETAPA 2 (ESCUNA): degrade escuro fino embaixo, para o texto de status ficar legivel -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="90dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/home_shade_escuna" />
+
+    <!-- Atualizador do APK: degrade mais alto atras do painel, so aparece durante a atualizacao -->
+    <View
+        android:id="@+id/home_update_shade"
+        android:layout_width="match_parent"
+        android:layout_height="210dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/home_shade_escuna"
+        android:visibility="gone" />
+
+    <!-- ETAPA 2 (ESCUNA): 4 botoes redondos no topo esquerdo -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/esc_btn_config"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/home_circle_escuna"
+            android:contentDescription="Configuracoes"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_settings_off" />
+
+        <ImageView
+            android:id="@+id/esc_btn_discord"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/home_circle_escuna"
+            android:contentDescription="Discord"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/discord_logo" />
+
+        <ImageView
+            android:id="@+id/esc_btn_youtube"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/home_circle_escuna"
+            android:contentDescription="YouTube"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/youtube_logo" />
+
+        <ImageView
+            android:id="@+id/esc_btn_site"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/home_circle_escuna"
+            android:contentDescription="Site"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_site_escuna" />
+    </LinearLayout>
+
+    <!-- ETAPA 2 (ESCUNA): botao do servidor, topo direito -->
+    <TextView
+        android:id="@+id/esc_server_button"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/home_pill_escuna"
+        android:fontFamily="@font/montserrat_bold"
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:text="Escuna Roleplay"
+        android:textColor="@android:color/white"
+        android:textSize="12sp" />
+
+    <!-- Embaixo esquerda: painel do atualizador do APK (acima) e status dos arquivos do GTA (abaixo).
+         Sao dois sistemas separados: o painel so aparece quando ha atualizacao do launcher. -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="20dp"
+        android:layout_marginBottom="18dp"
+        android:orientation="vertical">
+
+        <!-- Painel de atualizacao do APK (preto, roxo e prata) -->
+        <LinearLayout
+            android:id="@+id/home_update_panel"
+            android:layout_width="360dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/home_update_panel_escuna"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/home_update_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/montserrat_black"
+                    android:singleLine="true"
+                    android:text="Verificando atualização"
+                    android:textAllCaps="true"
+                    android:textColor="@color/escuna_purple_light"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/home_update_percent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:fontFamily="@font/montserrat_black"
+                    android:text=""
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/home_update_progress"
+                style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="8dp"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/download_progress"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/home_update_detail"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:maxLines="2"
+                    android:text=""
+                    android:textColor="@color/escuna_silver"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/home_update_cancel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/home_pill_escuna"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="CANCELAR"
+                    android:textColor="@color/escuna_silver"
+                    android:textSize="9sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/home_update_action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/home_update_action_escuna"
+                    android:fontFamily="@font/montserrat_black"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="ATUALIZAR"
+                    android:textColor="@android:color/white"
+                    android:textSize="9sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/home_update_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/montserrat_medium"
+                android:text=""
+                android:textColor="@color/escuna_text_muted"
+                android:textSize="9sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- ETAPA 2 (ESCUNA): texto de status dos arquivos do jogo (GTA) -->
+        <TextView
+            android:id="@+id/esc_status_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/montserrat_bold"
+            android:maxWidth="360dp"
+            android:shadowColor="#CC000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:text="Verificando arquivos do jogo..."
+            android:textColor="#FFFFB347"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- ETAPA 2 (ESCUNA): nick e botao JOGAR, embaixo direita -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="16dp"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <EditText
+            android:id="@+id/esc_nick_input"
+            android:layout_width="240dp"
+            android:layout_height="44dp"
+            android:background="@drawable/home_pill_escuna"
+            android:fontFamily="@font/montserrat_medium"
+            android:gravity="center"
+            android:hint="Nick_Name"
+            android:imeOptions="actionDone|flagNoExtractUi"
+            android:inputType="textNoSuggestions"
+            android:maxLength="20"
+            android:singleLine="true"
+            android:textColor="@android:color/white"
+            android:textColorHint="#99FFFFFF"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/play_button"
+            android:layout_width="240dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/home_play_escuna"
+            android:fontFamily="@font/montserrat_black"
+            android:gravity="center"
+            android:text="JOGAR"
+            android:textColor="@android:color/white"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <!-- Conteudo antigo da Home: escondido (nao apagado) ate a Etapa 2 -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingStart="30dp"
+            android:paddingTop="90dp"
+            android:paddingEnd="30dp"
+            android:paddingBottom="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/home_news_badge"
+                        android:fontFamily="@font/montserrat_bold"
+                        android:letterSpacing="0"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:text="NEWS RP"
+                        android:textAllCaps="true"
+                        android:textColor="@android:color/white"
+                        android:textSize="8.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:fontFamily="@font/montserrat_black"
+                        android:lineSpacingExtra="1dp"
+                        android:maxWidth="520dp"
+                        android:text="Comece por aqui"
+                        android:textColor="@android:color/white"
+                        android:textSize="21sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:fontFamily="@font/montserrat_medium"
+                        android:maxWidth="620dp"
+                        android:text="Servidor ativo, host local e atalhos principais em uma tela simples."
+                        android:textColor="@color/launcher_text_secondary"
+                        android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:background="@drawable/launcher_field_surface_dark"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <TextView
+                        android:id="@+id/home_readiness_dot"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@drawable/home_news_badge" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/home_readiness_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Launcher pronto"
+                            android:textColor="@android:color/white"
+                            android:textSize="9.5sp" />
+
+                        <TextView
+                            android:id="@+id/home_readiness_body"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/montserrat_medium"
+                            android:text="Verificando proximo passo"
+                            android:textColor="@color/launcher_text_muted"
+                            android:textSize="7.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="252dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_weight="1.08"
+                    android:background="@drawable/launcher_hero_panel"
+                    android:orientation="vertical"
+                    android:paddingStart="24dp"
+                    android:paddingTop="22dp"
+                    android:paddingEnd="24dp"
+                    android:paddingBottom="22dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Servidor selecionado"
+                            android:textColor="@color/launcher_text_secondary"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:background="@drawable/launcher_badge_outline"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:gravity="center"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="JOGO"
+                            android:textColor="@color/launcher_text_secondary"
+                            android:textSize="7.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/selected_server_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/montserrat_black"
+                        android:maxLines="1"
+                        android:text="Sem servidor ativo"
+                        android:textColor="@android:color/white"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/selected_server_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="9dp"
+                        android:background="@drawable/launcher_field_surface_dark"
+                        android:fontFamily="@font/montserrat_medium"
+                        android:gravity="center_vertical"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Cadastre um IP em Configuracoes"
+                        android:textColor="@color/launcher_text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/selected_server_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:fontFamily="@font/montserrat_medium"
+                        android:lineSpacingExtra="2dp"
+                        android:maxLines="2"
+                        android:text="A lista fica salva no app e o servidor ativo vai para o arquivo do jogo."
+                        android:textColor="@color/launcher_text_muted"
+                        android:textSize="8.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/play_button_old"
+                            android:layout_width="190dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/home_play_button"
+                            android:fontFamily="@font/montserrat_black"
+                            android:letterSpacing="0"
+                            android:text="JOGAR"
+                            android:textAllCaps="false"
+                            android:textColor="@android:color/white"
+                            android:textSize="13sp" />
+
+                        <Button
+                            android:id="@+id/select_server_button"
+                            android:layout_width="190dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/home_server_select_button"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:letterSpacing="0"
+                            android:text="Trocar servidor"
+                            android:textAllCaps="false"
+                            android:textColor="@android:color/white"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="252dp"
+                    android:layout_weight="0.92"
+                    android:background="@drawable/home_panel_surface"
+                    android:orientation="vertical"
+                    android:paddingStart="22dp"
+                    android:paddingTop="22dp"
+                    android:paddingEnd="22dp"
+                    android:paddingBottom="22dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/montserrat_black"
+                        android:text="Acesso rapido"
+                        android:textColor="@android:color/white"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/montserrat_medium"
+                        android:lineSpacingExtra="2dp"
+                        android:maxLines="2"
+                        android:text="Abra as areas mais usadas sem procurar no menu."
+                        android:textColor="@color/launcher_text_muted"
+                        android:textSize="8.5sp" />
+
+                    <LinearLayout
+                        android:id="@+id/home_quick_host"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/launcher_stat_tile"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Host local"
+                            android:textColor="@android:color/white"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Abrir"
+                            android:textColor="@color/launcher_success"
+                            android:textSize="8.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/home_quick_files"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/launcher_stat_tile"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Arquivos"
+                            android:textColor="@android:color/white"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Gerenciar"
+                            android:textColor="@color/launcher_accent_blue"
+                            android:textSize="8.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/home_quick_settings"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/launcher_stat_tile"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Configuracoes"
+                            android:textColor="@android:color/white"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Perfil"
+                            android:textColor="@color/launcher_accent_gold_bright"
+                            android:textSize="8.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/home_next_step_button"
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:background="@drawable/home_server_select_button"
+                        android:fontFamily="@font/montserrat_bold"
+                        android:gravity="center"
+                        android:text="Proximo passo"
+                        android:textColor="@android:color/white"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

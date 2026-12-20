@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/escuna_server_option_default"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/item_server_status"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/server_status_dot_loading" />
+
+        <TextView
+            android:id="@+id/item_server_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/montserrat_black"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/loading_badge_escuna"
+            android:fontFamily="@font/montserrat_bold"
+            android:paddingStart="12dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="5dp"
+            android:text="Oficial"
+            android:textAllCaps="true"
+            android:textColor="@android:color/white"
+            android:textSize="8sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/item_server_players"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/montserrat_bold"
+        android:textColor="@color/escuna_text_secondary"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/item_server_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:fontFamily="@font/montserrat_medium"
+        android:textColor="@color/escuna_text_muted"
+        android:textSize="9.5sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/item_server_address"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@drawable/escuna_field"
+            android:fontFamily="@font/montserrat_medium"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/escuna_text_secondary"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/item_server_select_action"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/escuna_btn_primary"
+            android:fontFamily="@font/montserrat_bold"
+            android:gravity="center"
+            android:minWidth="110dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Selecionar"
+            android:textColor="@android:color/white"
+            android:textSize="10sp" />
+
+        <!-- Servidores sao fixos: o botao Remover fica escondido (ID mantido para o codigo). -->
+        <TextView
+            android:id="@+id/item_server_remove_action"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/escuna_btn_secondary"
+            android:fontFamily="@font/montserrat_bold"
+            android:gravity="center"
+            android:minWidth="90dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Remover"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</LinearLayout>

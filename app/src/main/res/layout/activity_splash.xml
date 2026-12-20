@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_splash_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#050008">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/gpu"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Fundo ESCUNA: centerCrop preenche a tela sem esticar a imagem -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/home_bg_escuna" />
+
+    <!-- Escurecimento preto/roxo para dar leitura ao painel -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/loading_overlay_escuna" />
+
+    <LinearLayout
+        android:layout_width="460dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/loading_panel_escuna"
+        android:elevation="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="22dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="wrap_content"
+            android:layout_height="120dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="ESCUNA Online"
+            android:scaleType="fitCenter"
+            android:src="@drawable/home_logo_escuna" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/loading_badge_escuna"
+            android:fontFamily="@font/montserrat_bold"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="6dp"
+            android:text="Inicializando ESCUNA"
+            android:textAllCaps="true"
+            android:textColor="@android:color/white"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/montserrat_black"
+            android:text="Carregando..."
+            android:textColor="@android:color/white"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/montserrat_medium"
+            android:gravity="center"
+            android:text="Validando arquivos, GPU e permissões antes de abrir o launcher."
+            android:textColor="#C9CED6"
+            android:textSize="11sp" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressBar"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="20dp"
+            android:indeterminate="false"
+            android:visibility="gone"
+            app:indicatorColor="#A855F7"
+            app:trackColor="#26FFFFFF"
+            app:trackCornerRadius="999dp"
+            app:trackThickness="12dp" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressBarBlue"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="20dp"
+            android:indeterminate="false"
+            android:visibility="gone"
+            app:indicatorColor="#A855F7"
+            app:trackColor="#26FFFFFF"
+            app:trackCornerRadius="999dp"
+            app:trackThickness="12dp" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

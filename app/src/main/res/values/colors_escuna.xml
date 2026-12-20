@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="escuna_purple">#7C3AED</color>
+    <color name="escuna_purple_dark">#5B21B6</color>
+    <color name="escuna_purple_light">#C084FC</color>
+    <color name="escuna_silver">#C9CED6</color>
+    <color name="escuna_text_primary">#FFFFFF</color>
+    <color name="escuna_text_secondary">#C9CED6</color>
+    <color name="escuna_text_muted">#9AA0AD</color>
+</resources>

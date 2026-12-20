@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Painel de atualizacao do APK (Home) -->
+    <string name="esc_upd_checking_title">Verificando atualização</string>
+    <string name="esc_upd_checking_detail">Consultando a versão mais recente do launcher...</string>
+
+    <string name="esc_upd_available_title">Atualização disponível</string>
+    <string name="esc_upd_available_detail">Versão %1$s do launcher.</string>
+    <string name="esc_upd_hint_optional">Opcional: você pode jogar sem atualizar.</string>
+    <string name="esc_upd_hint_mandatory">Atualização obrigatória: toque em JOGAR para atualizar.</string>
+    <string name="esc_upd_hint_mandatory_busy">Atualização obrigatória: não feche o launcher.</string>
+
+    <string name="esc_upd_downloading_title">Baixando atualização</string>
+    <string name="esc_upd_downloading_start">Iniciando download...</string>
+    <string name="esc_upd_downloading_detail">%1$s de %2$s</string>
+    <string name="esc_upd_downloading_unknown">Baixando... %1$s</string>
+
+    <string name="esc_upd_cancelling_title">Cancelando download</string>
+    <string name="esc_upd_cancelling_detail">Removendo os arquivos temporários...</string>
+
+    <string name="esc_upd_cancelled_title">Download cancelado</string>
+    <string name="esc_upd_cancelled_detail">Os arquivos temporários foram removidos.</string>
+
+    <string name="esc_upd_verifying_title">Validando arquivo</string>
+    <string name="esc_upd_verifying_detail">Conferindo SHA-256, pacote, versão e assinatura...</string>
+
+    <string name="esc_upd_install_title">Aguardando instalação</string>
+    <string name="esc_upd_install_detail">Arquivo validado. Confirme a instalação na tela do Android.</string>
+    <string name="esc_upd_install_hint">Se você cancelar a instalação, toque em INSTALAR para tentar de novo sem baixar outra vez.</string>
+
+    <string name="esc_upd_permission_title">Permissão necessária</string>
+    <string name="esc_upd_permission_hint">O download já foi concluído e não será repetido.</string>
+
+    <string name="esc_upd_error_title">Erro na atualização</string>
+
+    <string name="esc_upd_btn_update">ATUALIZAR</string>
+    <string name="esc_upd_btn_install">INSTALAR</string>
+    <string name="esc_upd_btn_continue">CONTINUAR</string>
+    <string name="esc_upd_btn_retry">TENTAR DE NOVO</string>
+    <string name="esc_upd_btn_cancel">CANCELAR</string>
+    <string name="esc_upd_btn_not_now">AGORA NÃO</string>
+
+    <string name="esc_upd_toast_mandatory">Atualização obrigatória: toque em JOGAR para atualizar o launcher.</string>
+</resources>
