@@ -1,11 +1,11 @@
 ﻿{
   "version_code": 2,
   "version_name": "0.0.2",
-  "apk_url": "",
-  "sha256": "",
+  "apk_url": "https://github.com/pedroso21092009-ai/ESCUNA/releases/download/v0.0.2/ESCUNA-v0.0.2.apk",
+  "sha256": "6a50b7d14bebed4eb9164f969f33418247cab86bb2c548c993efbb9b2a57397c",
   "mandatory": false,
   "changelog": [
-    "Atualização do launcher ESCUNA",
+    "Primeira atualização automática do launcher ESCUNA",
     "Melhorias e correções"
   ]
 }
