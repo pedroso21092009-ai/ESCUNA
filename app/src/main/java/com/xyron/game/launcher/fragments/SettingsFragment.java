@@ -1,6 +1,7 @@
 package com.xyron.game.launcher.fragments;
 
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -26,6 +27,9 @@ import com.xyron.game.R;
 import com.xyron.game.launcher.EntryActivity;
 import com.xyron.game.launcher.MainActivity;
 import com.xyron.game.launcher.SplashActivity;
+import com.xyron.game.launcher.AuthActivity;
+import com.xyron.game.launcher.auth.AuthServices;
+import com.xyron.game.launcher.auth.Callback;
 import com.xyron.game.launcher.util.ButtonAnimator;
 import com.xyron.game.launcher.util.ServerConfigManager;
 import com.xyron.game.launcher.util.SharedPreferenceCore;
@@ -95,6 +99,13 @@ public class SettingsFragment extends Fragment {
             }
             reinstallButton.setOnTouchListener(new ButtonAnimator(getContext(), reinstallButton));
             reinstallButton.setOnClickListener(v -> handleDataAction());
+        }
+
+        // Etapa 3: "Sair da conta" (painel Manutencao).
+        TextView logoutButton = view.findViewById(R.id.button_logout);
+        if (logoutButton != null) {
+            logoutButton.setOnTouchListener(new ButtonAnimator(getContext(), logoutButton));
+            logoutButton.setOnClickListener(v -> confirmLogout(logoutButton));
         }
 
         if (mKeyboardSwitch != null) {
@@ -280,6 +291,61 @@ public class SettingsFragment extends Fragment {
         intent.putExtra(EntryActivity.EXTRA_FORCE_UPDATE_DATA, true);
         startActivity(intent);
         getActivity().finish();
+    }
+
+    // ---------------------------------------------------------------- Etapa 3: sair da conta
+
+    private void confirmLogout(TextView logoutButton) {
+        if (getContext() == null) {
+            return;
+        }
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Sair da conta")
+                .setMessage("Você vai sair da sua conta ESCUNA neste aparelho e precisará entrar "
+                        + "com o Discord novamente. Os dados do jogo e as configurações do "
+                        + "launcher não serão apagados.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Sair", (dialog, which) -> performLogout(logoutButton))
+                .show();
+    }
+
+    private void performLogout(TextView logoutButton) {
+        if (getActivity() == null) {
+            return;
+        }
+        final android.app.Activity activity = getActivity();
+        final Context appContext = activity.getApplicationContext();
+        logoutButton.setEnabled(false);
+
+        // 1) Os tokens locais sao apagados na hora; 2) o servidor e avisado em seguida.
+        // Se o servidor estiver fora do ar, a sessao local ja foi apagada de qualquer forma.
+        AuthServices.sessionManager(appContext).logout(new Callback<Boolean>() {
+            @Override
+            public void onResult(Boolean cleared) {
+                if (cleared == null || !cleared) {
+                    logoutButton.setEnabled(true);
+                    Toast.makeText(appContext,
+                            "Não foi possível encerrar a sessão neste aparelho. Tente de novo.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Intent intent = new Intent(appContext, AuthActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                appContext.startActivity(intent);
+                if (!activity.isFinishing()) {
+                    activity.finish();
+                }
+            }
+        }, new Callback<Boolean>() {
+            @Override
+            public void onResult(Boolean confirmed) {
+                if (confirmed != null && !confirmed) {
+                    Toast.makeText(appContext,
+                            "Você saiu neste aparelho, mas o servidor não confirmou o logout.",
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     private void launchGameDataUpdate() {

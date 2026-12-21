@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Medidas da tela de autenticação. Telas com largura >= 600dp (quase todo celular em
+     landscape) e >= 1240dp (tablets grandes) têm versões próprias nas pastas values-w*. -->
+<resources>
+    <dimen name="auth_panel_width">340dp</dimen>
+    <dimen name="auth_panel_margin_start">40dp</dimen>
+    <dimen name="auth_panel_padding">24dp</dimen>
+    <dimen name="auth_button_height">52dp</dimen>
+    <dimen name="auth_field_height">46dp</dimen>
+</resources>

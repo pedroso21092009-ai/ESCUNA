@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela de autenticação (landscape). Redesign visual: painel de vidro à esquerda,
+     arte azul do ESCUNA ocupando a tela. Os IDs abaixo são usados pelo
+     AuthActivity; auth_discord_button precisa continuar sendo um TextView. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/auth_screen_fallback">
+
+    <!-- Arte de fundo -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/auth_bg_escuna" />
+
+    <!-- Escurecimento atrás do painel -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/auth_scrim" />
+
+    <!-- Painel. O ScrollView só age em telas muito baixas: nada fica cortado. -->
+    <!-- fitsSystemWindows: afasta o painel do notch; a arte continua ocupando a tela toda. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true">
+
+    <ScrollView
+        android:id="@+id/auth_scroll"
+        android:layout_width="@dimen/auth_panel_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/auth_panel_margin_start"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:overScrollMode="never"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:id="@+id/auth_panel_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/auth_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/auth_panel_padding">
+
+            <!-- Cabeçalho: logo + título -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/auth_logo"
+                    android:layout_width="54dp"
+                    android:layout_height="70dp"
+                    android:contentDescription="Logo ESCUNA"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/home_logo_escuna" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/auth_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/montserrat_bold"
+                        android:text="Login"
+                        android:textColor="@color/auth_text_primary"
+                        android:textSize="26sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/montserrat_medium"
+                        android:text="Entre no universo ESCUNA"
+                        android:textColor="@color/auth_text_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:id="@+id/auth_top_divider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="18dp"
+                android:background="@drawable/auth_divider" />
+
+            <!-- E-mail e senha: os mesmos campos servem para entrar e para criar conta. -->
+            <EditText
+                android:id="@+id/auth_email"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/auth_field_height"
+                android:background="@drawable/auth_field"
+                android:fontFamily="@font/montserrat_medium"
+                android:hint="E-mail"
+                android:imeOptions="actionNext|flagNoExtractUi"
+                android:nextFocusForward="@+id/auth_password"
+                android:inputType="textEmailAddress"
+                android:maxLength="254"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textColor="@color/auth_text_primary"
+                android:textColorHint="@color/auth_text_muted"
+                android:textSize="14sp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/auth_field_height"
+                android:layout_marginTop="8dp">
+
+                <!-- saveEnabled=false: a senha não vai para o estado salvo da Activity. -->
+                <EditText
+                    android:id="@+id/auth_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/auth_field"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:hint="Senha"
+                    android:imeOptions="actionDone|flagNoExtractUi"
+                    android:inputType="textPassword"
+                    android:maxLength="128"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="92dp"
+                    android:saveEnabled="false"
+                    android:singleLine="true"
+                    android:textColor="@color/auth_text_primary"
+                    android:textColorHint="@color/auth_text_muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/auth_password_toggle"
+                    android:layout_width="88dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:gravity="center"
+                    android:text="Mostrar"
+                    android:textColor="@color/auth_text_secondary"
+                    android:textSize="12sp" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/auth_primary_button"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/auth_button_height"
+                    android:layout_weight="1"
+                    android:background="@drawable/auth_btn_primary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="ENTRAR"
+                    android:textColor="@color/auth_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/auth_secondary_button"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/auth_button_height"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/auth_btn_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="CRIAR CONTA"
+                    android:textColor="@color/auth_text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/auth_bottom_divider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/auth_divider" />
+
+            <!-- Botão (ID usado pelo AuthActivity: continua sendo TextView).
+                 paddingStart + ícone + drawablePadding = paddingEnd, para o texto ficar centralizado. -->
+            <TextView
+                android:id="@+id/auth_discord_button"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/auth_button_height"
+                android:background="@drawable/auth_btn_discord"
+                android:clickable="true"
+                android:drawableStart="@drawable/auth_ic_discord"
+                android:drawablePadding="12dp"
+                android:focusable="true"
+                android:fontFamily="@font/montserrat_bold"
+                android:gravity="center"
+                android:letterSpacing="0.03"
+                android:maxLines="1"
+                android:paddingStart="20dp"
+                android:paddingEnd="58dp"
+                android:text="CONTINUAR COM DISCORD"
+                android:textColor="@color/auth_text_primary"
+                android:textStyle="bold"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="10sp"
+                app:autoSizeStepGranularity="1sp"
+                app:autoSizeTextType="uniform" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:fontFamily="@font/montserrat_medium"
+                android:gravity="center"
+                android:text="Sua primeira entrada cria sua conta ESCUNA automaticamente."
+                android:textColor="@color/auth_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/montserrat_medium"
+                android:gravity="center"
+                android:text="Sua sessão ficará salva neste dispositivo."
+                android:textColor="@color/auth_text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+    </FrameLayout>
+</FrameLayout>

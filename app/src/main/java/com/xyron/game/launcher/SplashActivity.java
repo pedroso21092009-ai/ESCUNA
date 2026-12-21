@@ -71,6 +71,9 @@ public class SplashActivity extends SampActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (AuthGate.redirectIfSignedOut(this)) {
+            return;
+        }
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().setFlags(
                 WindowManager.LayoutParams.FLAG_FULLSCREEN,

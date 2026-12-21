@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores usadas somente pela tela de autenticação (activity_auth.xml). -->
+<resources>
+    <color name="auth_screen_fallback">#03060F</color>
+    <color name="auth_text_primary">#FFFFFF</color>
+    <color name="auth_text_secondary">#C9D4EA</color>
+    <color name="auth_text_muted">#93A3C4</color>
+    <color name="auth_discord">#5865F2</color>
+    <color name="auth_discord_dark">#4450DB</color>
+</resources>

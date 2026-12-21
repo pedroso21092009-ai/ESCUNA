@@ -189,6 +189,11 @@ public class MainActivity extends SampActivity {
     }
 
     private void handleLaunchPreparation(LaunchPreparation preparation) {
+        // A sessão pode ter caído enquanto o jogo era preparado.
+        if (isFinishing() || AuthGate.redirectIfSignedOut(this)) {
+            return;
+        }
+
         if (preparation == null) {
             launchInProgress = false;
             setLaunchControlsEnabled(true);
@@ -365,6 +370,9 @@ public class MainActivity extends SampActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (AuthGate.redirectIfSignedOut(this)) {
+            return;
+        }
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -922,6 +930,11 @@ public class MainActivity extends SampActivity {
     @Override
     protected void onResume() {
         super.onResume();
+
+        if (AuthGate.redirectIfSignedOut(this)) {
+            return;
+        }
+        AuthGate.renewSession(this);
 
         // Voltou da tela "instalar apps desconhecidos": se agora pode instalar, continua sem baixar de novo.
         if (awaitingInstallPermission

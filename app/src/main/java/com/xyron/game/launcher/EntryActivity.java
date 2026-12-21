@@ -29,6 +29,10 @@ public class EntryActivity extends SampActivity {
         ConfigValidator.validateConfigFiles(this);
         applyIncomingConnection(getIntent());
 
+        if (AuthGate.redirectIfSignedOut(this)) {
+            return;
+        }
+
         boolean forceUpdate = getIntent() != null
                 && getIntent().getBooleanExtra(EXTRA_FORCE_UPDATE_DATA, false);
         if (forceUpdate) {

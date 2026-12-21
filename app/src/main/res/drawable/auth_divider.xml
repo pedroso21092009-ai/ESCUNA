@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Linha separadora que some nas pontas. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="#00BFD0FF"
+        android:centerColor="#4DBFD0FF"
+        android:endColor="#00BFD0FF" />
+</shape>

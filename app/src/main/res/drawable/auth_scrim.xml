@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escurece a esquerda (atrás do painel) e a base da tela, sem cobrir o personagem. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:startColor="#B8020510"
+                android:centerColor="#52020510"
+                android:endColor="#00020510"
+                android:centerX="0.45" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#66000000"
+                android:centerColor="#00000000"
+                android:endColor="#00000000"
+                android:centerY="0.25" />
+        </shape>
+    </item>
+</layer-list>

@@ -49,3 +49,8 @@ secrets/
 
 # Backups locais
 _backup_*/
+
+# Backups de arquivos locais
+*.backup-*
+*.backup
+*.erro-backup

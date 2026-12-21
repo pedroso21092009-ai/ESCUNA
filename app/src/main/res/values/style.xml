@@ -12,6 +12,20 @@
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 
+    <!-- Abertura do app: fundo escuro em vez do branco do tema Light. -->
+    <style name="Theme.Escuna.Entry" parent="@style/Theme.AppCompat.Light.NoActionBar.FullScreen">
+        <item name="android:windowBackground">@color/auth_screen_fallback</item>
+    </style>
+
+    <!-- Tela de autenticação. Sem windowFullscreen: com ele o Android ignora adjustResize. -->
+    <style name="Theme.Escuna.Auth" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/auth_screen_fallback</item>
+        <item name="android:statusBarColor">@color/auth_screen_fallback</item>
+        <item name="android:navigationBarColor">@color/auth_screen_fallback</item>
+        <item name="android:navigationBarDividerColor">@color/auth_screen_fallback</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
     <style name="CustomDialogTheme" parent="Theme.AppCompat.DayNight.Dialog.Alert">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>

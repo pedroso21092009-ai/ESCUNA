@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="auth_panel_width">380dp</dimen>
+    <dimen name="auth_panel_margin_start">56dp</dimen>
+    <dimen name="auth_panel_padding">28dp</dimen>
+    <dimen name="auth_button_height">54dp</dimen>
+</resources>

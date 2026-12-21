@@ -10,7 +10,7 @@
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
-        android:src="@drawable/home_bg_escuna" />
+        android:src="@drawable/home_bg_escuna_noite" />
 
     <!-- ETAPA 1 (ESCUNA): logo no topo, centralizado -->
     <ImageView
