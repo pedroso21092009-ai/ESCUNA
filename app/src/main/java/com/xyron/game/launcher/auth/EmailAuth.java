@@ -34,16 +34,20 @@ public final class EmailAuth {
         this.clock = clock;
     }
 
-    public void register(String email, String password, final Callback<Result> callback) {
+    public void register(String email, String password, String nickname, final Callback<Result> callback) {
+        if (nickname == null || !nickname.trim().matches("[A-Za-z0-9_]{3,20}")) {
+            callback.onResult(fail("Use um nickname de 3 a 20 caracteres: letras sem acento, números ou _."));
+            return;
+        }
         if (!canStart(email, password, callback)) {
             return;
         }
-        api.register(email.trim(), password, new Callback<AuthApi.EmailResponse>() {
+        api.register(email.trim(), password, nickname.trim(), new Callback<AuthApi.EmailResponse>() {
             @Override
             public void onResult(AuthApi.EmailResponse response) {
                 inProgress = false;
                 if (response.status == 201) {
-                    callback.onResult(new Result(true, "Conta criada! Agora entre com seu e-mail e senha."));
+                    callback.onResult(new Result(true, "Conta criada com sucesso!"));
                 } else {
                     callback.onResult(fail(registerError(response.status)));
                 }
@@ -89,10 +93,14 @@ public final class EmailAuth {
         }
         boolean saved;
         try {
-            saved = saver.save(AuthSession.fromTokens(
+            AuthSession session = AuthSession.fromTokens(
                     payload.tokenType, payload.accessToken, payload.accessTokenExpiresAt,
                     payload.expiresInSeconds, payload.refreshToken, payload.refreshTokenExpiresAt,
-                    clock.now()));
+                    clock.now());
+            if (payload.nicknameKnown) {
+                session = session.withNickname(payload.nickname);
+            }
+            saved = saver.save(session);
         } catch (RuntimeException e) {
             saved = false;
         }

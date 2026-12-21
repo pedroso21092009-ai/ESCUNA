@@ -23,8 +23,20 @@ public final class AuthSession {
     public final long accessTokenExpiresAtMillis;
     public final long refreshTokenExpiresAtMillis;
 
+    /** Nickname confirmado pelo backend, ou null. */
+    public final String nickname;
+    /** false = o backend ainda não informou (ex.: sessão salva por uma versão antiga). */
+    public final boolean nicknameKnown;
+
     public AuthSession(String tokenType, String accessToken, String refreshToken,
                        long accessTokenExpiresAtMillis, long refreshTokenExpiresAtMillis) {
+        this(tokenType, accessToken, refreshToken, accessTokenExpiresAtMillis,
+                refreshTokenExpiresAtMillis, null, false);
+    }
+
+    private AuthSession(String tokenType, String accessToken, String refreshToken,
+                        long accessTokenExpiresAtMillis, long refreshTokenExpiresAtMillis,
+                        String nickname, boolean nicknameKnown) {
         if (accessToken == null || accessToken.isEmpty()
                 || refreshToken == null || refreshToken.isEmpty()) {
             throw new IllegalArgumentException("token ausente");
@@ -34,6 +46,14 @@ public final class AuthSession {
         this.refreshToken = refreshToken;
         this.accessTokenExpiresAtMillis = accessTokenExpiresAtMillis;
         this.refreshTokenExpiresAtMillis = refreshTokenExpiresAtMillis;
+        this.nickname = nickname;
+        this.nicknameKnown = nicknameKnown;
+    }
+
+    /** Cópia desta sessão com o nickname informado pelo backend (null = conta sem nickname). */
+    public AuthSession withNickname(String value) {
+        return new AuthSession(tokenType, accessToken, refreshToken, accessTokenExpiresAtMillis,
+                refreshTokenExpiresAtMillis, value, true);
     }
 
     /**
@@ -62,9 +82,13 @@ public final class AuthSession {
                 ? parsedRefreshExpiry
                 : (rotated ? 0L : previous.refreshTokenExpiresAtMillis);
         String type = payload.tokenType.isEmpty() ? previous.tokenType : payload.tokenType;
-        return new AuthSession(type, payload.accessToken, refresh,
+        AuthSession renewed = new AuthSession(type, payload.accessToken, refresh,
                 accessExpiry(payload.expiresInSeconds, payload.accessTokenExpiresAt, nowMillis),
-                refreshExpiry);
+                refreshExpiry, previous.nickname, previous.nicknameKnown);
+        // O nickname é imutável: uma resposta atrasada com null não apaga o que já foi confirmado.
+        return payload.nicknameKnown && (payload.nickname != null || previous.nickname == null)
+                ? renewed.withNickname(payload.nickname)
+                : renewed;
     }
 
     private static long accessExpiry(long expiresInSeconds, String iso, long nowMillis) {
@@ -95,6 +119,10 @@ public final class AuthSession {
         writeString(out, refreshToken);
         out.writeLong(accessTokenExpiresAtMillis);
         out.writeLong(refreshTokenExpiresAtMillis);
+        // Campo opcional no final: sessões antigas continuam legíveis, sem exigir novo login.
+        if (nicknameKnown) {
+            writeString(out, nickname == null ? "" : nickname);
+        }
         out.flush();
         return bytes.toByteArray();
     }
@@ -112,8 +140,11 @@ public final class AuthSession {
         String refresh = readString(in);
         long accessExpiry = in.readLong();
         long refreshExpiry = in.readLong();
+        boolean known = in.available() > 0;
+        String nickname = known ? readString(in) : "";
         try {
-            return new AuthSession(type, access, refresh, accessExpiry, refreshExpiry);
+            return new AuthSession(type, access, refresh, accessExpiry, refreshExpiry,
+                    nickname.isEmpty() ? null : nickname, known);
         } catch (IllegalArgumentException e) {
             throw new IOException("sessão inválida");
         }

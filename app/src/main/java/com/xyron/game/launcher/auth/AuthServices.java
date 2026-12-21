@@ -10,6 +10,7 @@ public final class AuthServices {
 
     private static volatile SessionManager instance;
     private static com.android.volley.RequestQueue queue;
+    private static NicknameService nicknameService;
 
     private AuthServices() {
     }
@@ -33,7 +34,16 @@ public final class AuthServices {
                 });
     }
 
-    private static synchronized AuthApi newApi(Context app) {
+    /** Uma instância só, para o bloqueio de toque duplo valer no app todo. */
+    public static synchronized NicknameService nicknameService(Context context) {
+        if (nicknameService == null) {
+            nicknameService = new NicknameService(
+                    sessionManager(context), newApi(context.getApplicationContext()));
+        }
+        return nicknameService;
+    }
+
+    private static synchronized VolleyAuthApi newApi(Context app) {
         if (queue == null) {
             queue = Volley.newRequestQueue(app); // uma fila só para o app todo
         }

@@ -27,6 +27,7 @@ public class EmailAuthTest {
         int calls;
         String email;
         String password;
+        String nickname;
 
         private void answer(String e, String p, Callback<EmailResponse> callback) {
             calls++;
@@ -40,7 +41,8 @@ public class EmailAuthTest {
         }
 
         @Override
-        public void register(String e, String p, Callback<EmailResponse> c) {
+        public void register(String e, String p, String n, Callback<EmailResponse> c) {
+            nickname = n;
             answer(e, p, c);
         }
 
@@ -154,7 +156,7 @@ public class EmailAuthTest {
     @Test
     public void cadastroNaoCriaSessao() {
         api.next = status(201);
-        auth.register("maria@exemplo.com", "uma-senha-boa", capture);
+        auth.register("maria@exemplo.com", "uma-senha-boa", "maria_escuna", capture);
         assertTrue(result.success);
         assertNull(storage.data);
     }
@@ -180,7 +182,7 @@ public class EmailAuthTest {
         String[] expected = {"8 a 128", "já está cadastrado", "Muitas tentativas", "internet"};
         for (int i = 0; i < codes.length; i++) {
             api.next = status(codes[i]);
-            auth.register("a@b.com", "x", capture);
+            auth.register("a@b.com", "senha-valida", "jogador_escuna", capture);
             assertFalse(result.success);
             assertTrue(result.message, result.message.contains(expected[i]));
         }
@@ -189,7 +191,7 @@ public class EmailAuthTest {
     @Test
     public void camposVaziosNaoChamamOServidor() {
         auth.login("  ", "x", capture);
-        auth.register("a@b.com", "", capture);
+        auth.register("a@b.com", "", "jogador_escuna", capture);
         assertFalse(result.success);
         assertEquals(0, api.calls);
     }

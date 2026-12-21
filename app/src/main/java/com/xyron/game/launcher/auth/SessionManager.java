@@ -122,6 +122,57 @@ public final class SessionManager {
         }
     }
 
+    /** ID do usuário da sessão salva, ou null. Só leitura: não renova nem apaga nada. */
+    public String currentUserId() {
+        synchronized (lock) {
+            SecureSessionStore.LoadResult loaded = store.load();
+            return loaded.isOk() ? AccountNicknames.userIdFrom(loaded.session.accessToken) : null;
+        }
+    }
+
+    // ------------------------------------------------------------------ nickname da conta
+
+    /** Nickname salvo na sessão, ou null. */
+    public String currentNickname() {
+        synchronized (lock) {
+            SecureSessionStore.LoadResult loaded = store.load();
+            return loaded.isOk() ? loaded.session.nickname : null;
+        }
+    }
+
+    /**
+     * true se o backend já informou o nickname desta sessão. Só ofereça o cadastro quando
+     * isto for true e currentNickname() for null.
+     */
+    public boolean isNicknameKnown() {
+        synchronized (lock) {
+            SecureSessionStore.LoadResult loaded = store.load();
+            return loaded.isOk() && loaded.session.nicknameKnown;
+        }
+    }
+
+    /** Muda a cada login, logout ou expiração; não muda em uma renovação de token. */
+    long sessionGeneration() {
+        synchronized (lock) {
+            return generation;
+        }
+    }
+
+    /** Grava o nickname confirmado, só se a sessão ainda for a mesma que fez o pedido. */
+    Status confirmNickname(long expectedGeneration, String nickname) {
+        synchronized (lock) {
+            if (expectedGeneration != generation) {
+                return Status.CANCELLED;
+            }
+            SecureSessionStore.LoadResult loaded = store.load();
+            if (!loaded.isOk()) {
+                return Status.NO_SESSION;
+            }
+            return store.save(loaded.session.withNickname(nickname))
+                    ? Status.OK : Status.STORAGE_ERROR;
+        }
+    }
+
     // ------------------------------------------------------------------ token válido / refresh
 
     /** Entrega o access token; renova antes se ele já venceu (ou está perto de vencer). */

@@ -25,6 +25,7 @@ import com.xyron.game.launcher.UpdateActivity;
 import com.xyron.game.launcher.util.AppUpdateUiState;
 import com.xyron.game.launcher.util.ButtonAnimator;
 import com.xyron.game.launcher.util.GameDataVerifier;
+import com.xyron.game.launcher.util.NicknameStore;
 import com.xyron.game.launcher.util.ServerConfigManager;
 
 import org.ini4j.Wini;
@@ -280,17 +281,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void loadNickname() {
-        File file = getSettingsFile();
-        if (nickInput == null || file == null || !file.exists()) {
+        Context context = getContext();
+        if (nickInput == null || context == null) {
             return;
         }
-        try {
-            Wini wini = new Wini(file);
-            String nickname = wini.get("client", "name");
-            nickInput.setText(nickname == null ? "" : nickname.trim());
-        } catch (IOException ignored) {
-            // Sem arquivo legivel: deixa o campo como esta.
-        }
+        nickInput.setText(new NicknameStore(context).loadIntoGame());
     }
 
     /**
@@ -312,6 +307,10 @@ public class HomeFragment extends Fragment {
                         Toast.LENGTH_LONG).show();
             }
             return false;
+        }
+
+        if (getContext() != null) {
+            new NicknameStore(getContext()).remember(nickname);
         }
 
         File file = getSettingsFile();

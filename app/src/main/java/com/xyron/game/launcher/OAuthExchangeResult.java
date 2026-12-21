@@ -1,5 +1,7 @@
 package com.xyron.game.launcher;
 
+import com.xyron.game.launcher.auth.NicknameField;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -19,9 +21,15 @@ public final class OAuthExchangeResult {
     public final String provider;
     public final boolean isNewAccount;
 
+    /** Nickname da conta, ou null. */
+    public final String nickname;
+    public final boolean nicknameKnown;
+
     private OAuthExchangeResult(String tokenType, String accessToken, String accessTokenExpiresAt,
                                 long expiresIn, String refreshToken, String refreshTokenExpiresAt,
-                                String provider, boolean isNewAccount) {
+                                String provider, boolean isNewAccount, NicknameField nickname) {
+        this.nickname = nickname.value;
+        this.nicknameKnown = nickname.known;
         this.tokenType = tokenType;
         this.accessToken = accessToken;
         this.accessTokenExpiresAt = accessTokenExpiresAt;
@@ -61,7 +69,8 @@ public final class OAuthExchangeResult {
                 refreshToken,
                 readString(json, "refreshTokenExpiresAt"),
                 readString(json, "provider"),
-                json.optBoolean("isNewAccount", false));
+                json.optBoolean("isNewAccount", false),
+                NicknameField.from(json));
     }
 
     // org.json devolve o texto "null" para valores JSON null; aqui isso vira string vazia.

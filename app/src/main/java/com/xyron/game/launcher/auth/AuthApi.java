@@ -10,7 +10,7 @@ public interface AuthApi {
     void logout(String refreshToken, Callback<Boolean> callback);
 
     /** POST /auth/register com {"email","password"}. Só cria a conta: não devolve tokens. */
-    void register(String email, String password, Callback<EmailResponse> callback);
+    void register(String email, String password, String nickname, Callback<EmailResponse> callback);
 
     /** POST /auth/login com {"email","password"}. */
     void login(String email, String password, Callback<EmailResponse> callback);

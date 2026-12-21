@@ -1,5 +1,7 @@
 package com.xyron.game.main;
 
+
+import com.xyron.game.launcher.EntryActivity;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
@@ -372,7 +374,7 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
                     Toast.LENGTH_LONG
             ).show();
 
-            Intent intent = new Intent(this, MainActivity.class);
+            Intent intent = new Intent(this, EntryActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
             finish();
@@ -551,8 +553,8 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
 
         instance = this;
         //WEBVIEW
-        // PrÃ©-inicializa o processo do WebView Chromium
-        // InicializaÃ§Ã£o leve do WebView no inÃ­cio
+        // PrÃƒÆ’Ã‚Â©-inicializa o processo do WebView Chromium
+        // InicializaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o leve do WebView no inÃƒÆ’Ã‚Â­cio
         /*framewebcell = findViewById(R.id.framewebcell);
         webcell = findViewById(R.id.webcell);
         webcell.post(() -> {
@@ -561,7 +563,7 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
             webcell.getSettings().setDomStorageEnabled(true);
             webcell.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
 
-            // Desativa o zoom direto sem criar variÃ¡vel:
+            // Desativa o zoom direto sem criar variÃƒÆ’Ã‚Â¡vel:
             webcell.getSettings().setSupportZoom(false);
             webcell.getSettings().setBuiltInZoomControls(false);
             webcell.getSettings().setDisplayZoomControls(false);
@@ -574,7 +576,7 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
             webcell.setWebViewClient(new WebViewClient());
             webcell.loadUrl("file:///android_asset/interfaces/celular/index.html");  // Carregamento REAL antecipado
         
-            webcellcarregada = true; // jÃ¡ marca como carregada
+            webcellcarregada = true; // jÃƒÆ’Ã‚Â¡ marca como carregada
 
             webcell.setOnTouchListener((v, event) -> {
                 if (event.getPointerCount() > 1) {
@@ -1423,11 +1425,11 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
                 //TESTEWEBVIEW
                 //ShowCell();
 
-                // BotÃ£o para sentar como passageiro
+                // BotÃƒÆ’Ã‚Â£o para sentar como passageiro
                 enter_passengerB = hud_main.findViewById(R.id.enter_passenger);
                 enter_passengerB.setVisibility(View.INVISIBLE);
 
-                // BotÃ£o para trancar e destrancar
+                // BotÃƒÆ’Ã‚Â£o para trancar e destrancar
                 lock_vehicle = hud_main.findViewById(R.id.vehicle_lock_butt);
                 lock_vehicle.setVisibility(View.INVISIBLE);
 
@@ -1678,7 +1680,7 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
         return "Jogador"; // fallback se der erro
     }
     //WEBVIEW
-    // Flag para verificar se a pÃ¡gina jÃ¡ foi carregada
+    // Flag para verificar se a pÃƒÆ’Ã‚Â¡gina jÃƒÆ’Ã‚Â¡ foi carregada
     private boolean webcellcarregada = false;
     public void ShowCell() {
         showPhoneOverlay();
@@ -1688,7 +1690,7 @@ public class SAMP extends com.raiferoleplay.game.game.SAMP implements CustomKeyb
             WebView.setVisibility(View.GONE);
             Log.i("WebView", "WebView ocultada com sucesso.");
         } else {
-            Log.i("WebView", "WebView jÃ¡ estava oculta.");
+            Log.i("WebView", "WebView jÃƒÆ’Ã‚Â¡ estava oculta.");
         }
     }
     @SuppressLint("SetJavaScriptEnabled")

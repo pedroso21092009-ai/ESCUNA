@@ -99,7 +99,26 @@
                 android:background="@drawable/auth_divider" />
 
             <!-- E-mail e senha: os mesmos campos servem para entrar e para criar conta. -->
-            <EditText
+                        <EditText
+                android:id="@+id/auth_nickname"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/auth_field_height"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/auth_field"
+                android:fontFamily="@font/montserrat_medium"
+                android:hint="Nickname (3 a 20 caracteres)"
+                android:imeOptions="actionNext|flagNoExtractUi"
+                android:nextFocusForward="@+id/auth_email"
+                android:inputType="text"
+                android:maxLength="20"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textColor="@color/auth_text_primary"
+                android:textColorHint="@color/auth_text_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+<EditText
                 android:id="@+id/auth_email"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/auth_field_height"

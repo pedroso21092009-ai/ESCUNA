@@ -45,7 +45,7 @@ public class SessionStartupTest {
         }
 
         @Override
-        public void register(String e, String p, Callback<EmailResponse> c) {
+        public void register(String e, String p, String n, Callback<EmailResponse> c) {
         }
 
         @Override

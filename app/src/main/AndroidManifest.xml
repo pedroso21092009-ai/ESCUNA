@@ -81,6 +81,13 @@
         </activity>
 
         <activity
+            android:name=".launcher.AccountNicknameActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Escuna.Auth"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:exported="false"/>
+
+        <activity
             android:name=".launcher.MainActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"

@@ -84,6 +84,7 @@ public class AuthActivity extends AppCompatActivity {
     private EmailAuth emailAuth;
     private TextView titleText;
     private EditText emailField;
+    private EditText nicknameField;
     private EditText passwordField;
     private TextView passwordToggle;
     private TextView primaryButton;
@@ -489,6 +490,9 @@ public class AuthActivity extends AppCompatActivity {
                     result.tokenType, result.accessToken, result.accessTokenExpiresAt,
                     result.expiresIn, result.refreshToken, result.refreshTokenExpiresAt,
                     System.currentTimeMillis());
+            if (result.nicknameKnown) {
+                session = session.withNickname(result.nickname);
+            }
             return AuthServices.sessionManager(getApplicationContext()).saveSession(session);
         } catch (RuntimeException e) {
             return false;
@@ -552,6 +556,7 @@ public class AuthActivity extends AppCompatActivity {
     private void setupEmailForm() {
         emailAuth = AuthServices.emailAuth(getApplicationContext());
         titleText = findViewById(R.id.auth_title);
+        nicknameField = findViewById(R.id.auth_nickname);
         emailField = findViewById(R.id.auth_email);
         passwordField = findViewById(R.id.auth_password);
         passwordToggle = findViewById(R.id.auth_password_toggle);
@@ -575,6 +580,7 @@ public class AuthActivity extends AppCompatActivity {
         primaryButton.setText(register ? "CRIAR CONTA" : "ENTRAR");
         secondaryButton.setText(register ? "JÁ TENHO CONTA" : "CRIAR CONTA");
         passwordField.setHint(register ? "Senha (mínimo 8 caracteres)" : "Senha");
+        nicknameField.setVisibility(register ? View.VISIBLE : View.GONE);
     }
 
     private void togglePassword() {
@@ -591,47 +597,86 @@ public class AuthActivity extends AppCompatActivity {
         if (requestInProgress || emailInProgress) {
             return;
         }
+
         final boolean registering = registerMode;
+        final String email = emailField.getText().toString().trim();
+        final String password = passwordField.getText().toString();
+        final String nickname = nicknameField.getText().toString().trim();
+
         emailInProgress = true;
         updateEmailControls();
         primaryButton.setText(registering ? "CRIANDO..." : "ENTRANDO...");
 
-        Callback<EmailAuth.Result> callback = result -> {
+        if (registering) {
+            emailAuth.register(email, password, nickname, result -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (!result.success) {
+                    emailInProgress = false;
+                    updateEmailControls();
+                    showMessage(result.message);
+                    return;
+                }
+
+                primaryButton.setText("ENTRANDO...");
+                showMessage("Conta criada! Entrando...");
+
+                emailAuth.login(email, password, loginResult -> {
+                    emailInProgress = false;
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    updateEmailControls();
+
+                    if (loginResult.success) {
+                        passwordField.setText("");
+
+                        if (wantsLink) {
+                            startDiscordLink();
+                        } else {
+                            openLauncher();
+                        }
+                    } else {
+                        setRegisterMode(false);
+                        showMessage("Conta criada. Entre com seu e-mail e senha. " + loginResult.message);
+                    }
+                });
+            });
+
+            return;
+        }
+
+        emailAuth.login(email, password, result -> {
             emailInProgress = false;
+
             if (isFinishing() || isDestroyed()) {
                 return;
             }
+
             updateEmailControls();
+
             if (result.success) {
                 passwordField.setText("");
-                setRegisterMode(false); // depois do cadastro, o próximo passo é entrar
-            } else {
-                setRegisterMode(registerMode);
-            }
-            showMessage(result.message);
-            if (result.success && !registering) {
-                // Só o login chega aqui: o cadastro não cria sessão.
+
                 if (wantsLink) {
                     startDiscordLink();
                 } else {
                     openLauncher();
                 }
+            } else {
+                showMessage(result.message);
             }
-        };
-
-        String email = emailField.getText().toString();
-        String password = passwordField.getText().toString();
-        if (registering) {
-            emailAuth.register(email, password, callback);
-        } else {
-            emailAuth.login(email, password, callback);
-        }
+        });
     }
 
     /** Enquanto um pedido está em andamento, só ele pode continuar. */
     private void updateEmailControls() {
         boolean enabled = !requestInProgress && !emailInProgress;
-        for (View view : new View[]{emailField, passwordField, primaryButton, secondaryButton}) {
+        for (View view : new View[]{nicknameField, emailField, passwordField, primaryButton, secondaryButton}) {
             view.setEnabled(enabled);
             view.setAlpha(enabled ? 1f : 0.6f);
         }
@@ -666,16 +711,21 @@ public class AuthActivity extends AppCompatActivity {
                 scroll.post(() -> scrollToForm(scroll));
             }
         };
+        nicknameField.setOnFocusChangeListener(onFocus);
         emailField.setOnFocusChangeListener(onFocus);
         passwordField.setOnFocusChangeListener(onFocus);
     }
 
     private void scrollToForm(ScrollView scroll) {
-        View focused = emailField.hasFocus() ? emailField
-                : passwordField.hasFocus() ? passwordField : null;
+        View focused = nicknameField.hasFocus() ? nicknameField
+                : emailField.hasFocus() ? emailField
+                : passwordField.hasFocus() ? passwordField
+                : null;
+
         if (focused == null) {
             return;
         }
+
         View content = findViewById(R.id.auth_panel_content);
         int target = FormScroll.target(
                 topIn(content, focused) - dp(4),
@@ -683,7 +733,6 @@ public class AuthActivity extends AppCompatActivity {
                 scroll.getHeight());
         scroll.smoothScrollTo(0, target);
     }
-
     private static int topIn(View ancestor, View view) {
         int top = 0;
         while (view != ancestor) {
@@ -707,6 +756,7 @@ public class AuthActivity extends AppCompatActivity {
         setHeight(secondaryButton, 46);
         setHeight(discordButton, 46);
         setHeight((View) passwordField.getParent(), 42);
+        setHeight(nicknameField, 42);
         setHeight(emailField, 42);
     }
 

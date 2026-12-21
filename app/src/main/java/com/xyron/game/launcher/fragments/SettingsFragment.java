@@ -31,6 +31,7 @@ import com.xyron.game.launcher.AuthActivity;
 import com.xyron.game.launcher.auth.AuthServices;
 import com.xyron.game.launcher.auth.Callback;
 import com.xyron.game.launcher.util.ButtonAnimator;
+import com.xyron.game.launcher.util.NicknameStore;
 import com.xyron.game.launcher.util.ServerConfigManager;
 import com.xyron.game.launcher.util.SharedPreferenceCore;
 import com.xyron.game.launcher.util.Util;
@@ -251,7 +252,7 @@ public class SettingsFragment extends Fragment {
             return;
         }
 
-        String nickname = readIniValue("client", "name", "");
+        String nickname = new NicknameStore(requireContext()).loadIntoGame();
         nicknameValue.setText(nickname.isEmpty() ? "Nenhum nome definido" : nickname);
     }
 
@@ -266,6 +267,7 @@ public class SettingsFragment extends Fragment {
             return;
         }
 
+        new NicknameStore(requireContext()).remember(nickname);
         Toast.makeText(getContext(), "Nome salvo no launcher e no arquivo do jogo.", Toast.LENGTH_SHORT).show();
         loadNickname();
     }

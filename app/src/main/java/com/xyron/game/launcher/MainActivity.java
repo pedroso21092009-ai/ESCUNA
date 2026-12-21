@@ -38,6 +38,7 @@ import com.xyron.game.launcher.util.ButtonAnimator;
 import com.xyron.game.launcher.util.ConfigValidator;
 import com.xyron.game.launcher.util.GameDataVerifier;
 import com.xyron.game.launcher.util.HostShellEngine;
+import com.xyron.game.launcher.util.NicknameStore;
 import com.xyron.game.launcher.util.SampQueryApi;
 import com.xyron.game.launcher.util.SAMPServerInfo;
 import com.xyron.game.launcher.util.ServerConfigManager;
@@ -240,6 +241,7 @@ public class MainActivity extends SampActivity {
     }
 
     private void launchGameActivity() {
+        new NicknameStore(this).loadIntoGame();
         Intent intent = new Intent(this, SAMP.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         startActivity(intent);
@@ -260,7 +262,7 @@ public class MainActivity extends SampActivity {
         intent.putExtra(SAMP.EXTRA_SERVER_IP, selectedServer.host);
         intent.putExtra(SAMP.EXTRA_SERVER_PORT, selectedServer.port);
 
-        String nickname = readConfiguredNickname();
+        String nickname = new NicknameStore(this).loadIntoGame();
         if (!nickname.isEmpty()) {
             intent.putExtra(SAMP.EXTRA_NICKNAME, nickname);
         }
@@ -269,25 +271,6 @@ public class MainActivity extends SampActivity {
             startActivity(intent);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "Instale o APK News RP para entrar no servidor.", Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private String readConfiguredNickname() {
-        if (getExternalFilesDir(null) == null) {
-            return "";
-        }
-
-        File settingsFile = new File(getExternalFilesDir(null), "SAMP/settings.ini");
-        if (!settingsFile.exists()) {
-            return "";
-        }
-
-        try {
-            Wini wini = new Wini(settingsFile);
-            String nickname = wini.get("client", "name");
-            return nickname == null ? "" : nickname.trim();
-        } catch (IOException ignored) {
-            return "";
         }
     }
 
