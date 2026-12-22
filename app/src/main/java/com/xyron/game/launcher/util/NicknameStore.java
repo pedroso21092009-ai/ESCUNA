@@ -40,9 +40,14 @@ public final class NicknameStore {
         nicknames.save(currentUserId(), nickname);
     }
 
-    /** Devolve o nick da conta logada e coloca no settings.ini (ou tira o de outra conta). */
+    /**
+     * Coloca no settings.ini o nome da conta ESCUNA, usado só para o cliente SA-MP conectar.
+     * Não é o nome do personagem, que é escolhido dentro do jogo.
+     * Funciona sem internet (lê a sessão salva). Sem nome de conta, retira o nome antigo.
+     */
     public String loadIntoGame() {
-        String nickname = nicknames.load(currentUserId());
+        String saved = AuthServices.sessionManager(context).currentNickname();
+        String nickname = saved == null ? "" : saved;
         writeToGame(nickname);
         return nickname;
     }

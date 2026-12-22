@@ -9,8 +9,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,20 +20,18 @@ import com.xyron.game.BuildConfig;
 import com.xyron.game.R;
 import com.xyron.game.launcher.MainActivity;
 import com.xyron.game.launcher.UpdateActivity;
+import com.xyron.game.launcher.auth.AccountNicknameLabel;
+import com.xyron.game.launcher.auth.AuthServices;
 import com.xyron.game.launcher.util.AppUpdateUiState;
 import com.xyron.game.launcher.util.ButtonAnimator;
 import com.xyron.game.launcher.util.GameDataVerifier;
 import com.xyron.game.launcher.util.NicknameStore;
 import com.xyron.game.launcher.util.ServerConfigManager;
 
-import org.ini4j.Wini;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.regex.Pattern;
 
 /**
- * Home do launcher ESCUNA (Etapa 2): botoes do topo, servidor, nick, JOGAR e status.
+ * Home do launcher ESCUNA (Etapa 2): botoes do topo, servidor, conta, JOGAR e status.
  */
 public class HomeFragment extends Fragment {
     private static final String SERVER_NAME = "Escuna Roleplay";
@@ -45,11 +41,9 @@ public class HomeFragment extends Fragment {
     private static final String YOUTUBE_URL = "";
     private static final String SITE_URL = "";
 
-    // Regra de nick do SA-MP: 3 a 20 caracteres.
-    private static final Pattern NICK_PATTERN = Pattern.compile("^[0-9A-Za-z\\[\\]_$=@().]{3,20}$");
-
     private TextView statusText;
-    private EditText nickInput;
+    /** Nickname permanente da conta ESCUNA (só leitura). */
+    private TextView accountNickname;
     private boolean hasGameData = true;
 
     // Painel de atualizacao do APK. Quem controla a atualizacao e a MainActivity: aqui so desenhamos.
@@ -69,7 +63,9 @@ public class HomeFragment extends Fragment {
         View root = inflater.inflate(R.layout.fragment_home, container, false);
 
         statusText = root.findViewById(R.id.esc_status_text);
-        nickInput = root.findViewById(R.id.esc_nick_input);
+        accountNickname = root.findViewById(R.id.esc_account_nickname);
+        // Toque só consulta o servidor de novo; o valor não pode ser editado.
+        accountNickname.setOnClickListener(v -> loadAccountNickname());
 
         setupButton(root.findViewById(R.id.esc_btn_config), v -> openTab(MainActivity.TAB_SETTINGS));
         setupButton(root.findViewById(R.id.esc_btn_discord), v -> openLink(DISCORD_URL));
@@ -79,13 +75,18 @@ public class HomeFragment extends Fragment {
         setupButton(root.findViewById(R.id.esc_server_button), v -> openTab(MainActivity.TAB_SERVERS));
 
         setupButton(root.findViewById(R.id.play_button), v -> {
-            // Atualizacao obrigatoria: o JOGAR inicia a atualizacao e nao depende do nick.
+            // Atualizacao obrigatoria: o JOGAR inicia a atualizacao.
             if (getActivity() instanceof MainActivity
                     && ((MainActivity) getActivity()).isMandatoryUpdatePending()) {
                 ((MainActivity) getActivity()).startGta();
                 return;
             }
-            if (!saveNicknameFromInput(true)) {
+            // O jogo conecta com o nome da conta: sem ele, não abre.
+            if (syncGameNickname().isEmpty()) {
+                Toast.makeText(getContext(),
+                        "Nome da conta ainda não carregado. Verifique a internet e tente novamente.",
+                        Toast.LENGTH_LONG).show();
+                loadAccountNickname();
                 return;
             }
             if (getActivity() instanceof MainActivity) {
@@ -103,24 +104,8 @@ public class HomeFragment extends Fragment {
             });
         }
 
-        if (nickInput != null) {
-            nickInput.setOnEditorActionListener((v, actionId, event) -> {
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
-                    saveNicknameFromInput(true);
-                    v.clearFocus();
-                }
-                return false;
-            });
-            nickInput.setOnFocusChangeListener((v, hasFocus) -> {
-                if (!hasFocus) {
-                    saveNicknameFromInput(false);
-                }
-            });
-        }
-
         setupUpdatePanel(root);
 
-        loadNickname();
         updateStatus();
         return root;
     }
@@ -139,16 +124,38 @@ public class HomeFragment extends Fragment {
         updateHint = null;
         updateActionButton = null;
         updateSecondaryButton = null;
+        accountNickname = null;
         super.onDestroyView();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (nickInput == null || !nickInput.hasFocus()) {
-            loadNickname();
-        }
+        syncGameNickname();
+        loadAccountNickname();
         updateStatus();
+    }
+
+    // ---- Nickname permanente da conta ESCUNA ----
+
+    // Mostra o valor salvo na sessao e confirma com o backend (GET /accounts/me).
+    private void loadAccountNickname() {
+        final TextView target = accountNickname;
+        Context context = getContext();
+        if (target == null || context == null) {
+            return;
+        }
+        final Context app = context.getApplicationContext();
+        target.setText(AccountNicknameLabel.loading(
+                AuthServices.sessionManager(app).currentNickname()));
+        AuthServices.nicknameService(app).checkAccountNickname(result -> {
+            if (accountNickname != target) {
+                return; // a tela foi fechada ou recriada
+            }
+            target.setText(AccountNicknameLabel.after(result.status, result.nickname,
+                    AuthServices.sessionManager(app).currentNickname()));
+            syncGameNickname();
+        });
     }
 
     // ---- Painel de atualizacao do APK ----
@@ -270,70 +277,12 @@ public class HomeFragment extends Fragment {
                 : "Falta instalar os arquivos do jogo. Toque aqui para baixar.");
     }
 
-    // ---- Nick (salvo em SAMP/settings.ini, secao [client], chave name) ----
+    // ---- settings.ini ----
 
-    private File getSettingsFile() {
+    // Grava no jogo o nome da conta logada (só para conectar; não é o nome do personagem).
+    private String syncGameNickname() {
         Context context = getContext();
-        if (context == null || context.getExternalFilesDir(null) == null) {
-            return null;
-        }
-        return new File(context.getExternalFilesDir(null), "SAMP/settings.ini");
-    }
-
-    private void loadNickname() {
-        Context context = getContext();
-        if (nickInput == null || context == null) {
-            return;
-        }
-        nickInput.setText(new NicknameStore(context).loadIntoGame());
-    }
-
-    /**
-     * Valida e salva o nick do campo. Retorna false so quando o nick digitado e invalido.
-     * Campo vazio nao sobrescreve o nick salvo (o jogo avisa que falta nick ao abrir).
-     */
-    private boolean saveNicknameFromInput(boolean showMessages) {
-        if (nickInput == null) {
-            return true;
-        }
-        String nickname = nickInput.getText().toString().trim();
-        if (nickname.isEmpty()) {
-            return true;
-        }
-        if (!NICK_PATTERN.matcher(nickname).matches()) {
-            if (showMessages) {
-                Toast.makeText(getContext(),
-                        "Nick invalido: use 3 a 20 letras, numeros ou _ [ ] $ = @ ( ) .",
-                        Toast.LENGTH_LONG).show();
-            }
-            return false;
-        }
-
-        if (getContext() != null) {
-            new NicknameStore(getContext()).remember(nickname);
-        }
-
-        File file = getSettingsFile();
-        if (file == null) {
-            return true;
-        }
-        try {
-            File parent = file.getParentFile();
-            if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                return true;
-            }
-            if (!file.exists() && !file.createNewFile()) {
-                return true;
-            }
-            Wini wini = new Wini(file);
-            wini.put("client", "name", nickname);
-            wini.store();
-        } catch (IOException e) {
-            if (showMessages) {
-                Toast.makeText(getContext(), "Nao foi possivel salvar o nick.", Toast.LENGTH_SHORT).show();
-            }
-        }
-        return true;
+        return context == null ? "" : new NicknameStore(context).loadIntoGame();
     }
 
     private boolean isLauncherRole() {

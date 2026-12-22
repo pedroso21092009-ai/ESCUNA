@@ -3,8 +3,8 @@ package com.xyron.game.launcher.auth;
 import java.util.regex.Pattern;
 
 /**
- * Define o nickname permanente da conta. NÃ£o depende de Android nem de telas.
- * SÃ³ devolve SUCCESS depois que o backend confirma e a sessÃ£o Ã© gravada.
+ * Define o nickname permanente da conta. Não depende de Android nem de telas.
+ * Só devolve SUCCESS depois que o backend confirma e a sessão é gravada.
  */
 public final class NicknameService {
 
@@ -35,28 +35,28 @@ public final class NicknameService {
         INVALID,
         /** HTTP 409. */
         TAKEN,
-        /** A sessÃ£o jÃ¡ tem nickname, que nÃ£o pode ser trocado. */
+        /** A sessão já tem nickname, que não pode ser trocado. */
         ALREADY_SET,
-        /** Sem sessÃ£o, ou o refresh token foi recusado: Ã© preciso entrar de novo. */
+        /** Sem sessão, ou o refresh token foi recusado: é preciso entrar de novo. */
         SESSION_EXPIRED,
-        /** O backend respondeu 401 mesmo com o token recÃ©m-renovado. A sessÃ£o foi mantida. */
+        /** O backend respondeu 401 mesmo com o token recém-renovado. A sessão foi mantida. */
         UNAUTHORIZED,
         ACCOUNT_UNAVAILABLE,
         TOO_MANY_REQUESTS,
         NO_CONNECTION,
         SERVER_ERROR,
         NOT_CONFIGURED,
-        /** O backend confirmou, mas nÃ£o foi possÃ­vel gravar no aparelho. */
+        /** O backend confirmou, mas não foi possível gravar no aparelho. */
         STORAGE_ERROR,
         /** Houve logout ou novo login durante o pedido. */
         CANCELLED,
-        /** JÃ¡ existe um pedido em andamento. */
+        /** Já existe um pedido em andamento. */
         BUSY
     }
 
     public static final class Result {
         public final Status status;
-        /** Mensagem pronta, em portuguÃªs. */
+        /** Mensagem pronta, em português. */
         public final String message;
         /** Preenchido em SUCCESS, STORAGE_ERROR e ALREADY_SET. */
         public final String nickname;
@@ -214,7 +214,7 @@ public final class NicknameService {
             if (generation != sessions.sessionGeneration()) {
                 finish(callback, Status.CANCELLED, null);
             } else if (response.status == 401 && mayRefresh) {
-                // Renova e repete uma Ãºnica vez: o 401 garante que nada foi gravado.
+                // Renova e repete uma única vez: o 401 garante que nada foi gravado.
                 sessions.forceRefresh(
                         renewed -> send(generation, nickname, renewed, false, callback));
             } else if (response.status == 200 || response.status == 201) {
@@ -234,7 +234,7 @@ public final class NicknameService {
 
     private void confirm(long generation, String confirmed, Callback<Result> callback) {
         if (confirmed == null) {
-            // 2xx sem o nickname: sem confirmaÃ§Ã£o, nÃ£o hÃ¡ sucesso.
+            // 2xx sem o nickname: sem confirmação, não há sucesso.
             finish(callback, Status.SERVER_ERROR, null);
             return;
         }
@@ -293,32 +293,32 @@ public final class NicknameService {
             case SUCCESS:
                 return "Nickname definido!";
             case INVALID:
-                return "Nickname invÃ¡lido: use 3 a 20 letras sem acento, nÃºmeros ou _.";
+                return "Nickname inválido: use 3 a 20 letras sem acento, números ou _.";
             case TAKEN:
-                return "NÃ£o foi possÃ­vel usar este nickname: ele jÃ¡ estÃ¡ em uso "
-                        + "ou sua conta jÃ¡ tem um.";
+                return "Não foi possível usar este nickname: ele já está em uso "
+                        + "ou sua conta já tem um.";
             case ALREADY_SET:
-                return "Sua conta jÃ¡ tem um nickname, e ele nÃ£o pode ser trocado.";
+                return "Sua conta já tem um nickname, e ele não pode ser trocado.";
             case SESSION_EXPIRED:
-                return "Sua sessÃ£o expirou. Entre novamente.";
+                return "Sua sessão expirou. Entre novamente.";
             case UNAUTHORIZED:
-                return "O servidor nÃ£o aceitou sua sessÃ£o. Saia da conta e entre novamente.";
+                return "O servidor não aceitou sua sessão. Saia da conta e entre novamente.";
             case ACCOUNT_UNAVAILABLE:
-                return "Esta conta estÃ¡ indisponÃ­vel.";
+                return "Esta conta está indisponível.";
             case TOO_MANY_REQUESTS:
                 return "Muitas tentativas. Aguarde alguns minutos e tente novamente.";
             case NO_CONNECTION:
-                return "NÃ£o foi possÃ­vel conectar ao servidor ESCUNA. Tente novamente.";
+                return "Não foi possível conectar ao servidor ESCUNA. Tente novamente.";
             case NOT_CONFIGURED:
-                return "O servidor ESCUNA ainda nÃ£o foi configurado.";
+                return "O servidor ESCUNA ainda não foi configurado.";
             case STORAGE_ERROR:
-                return "O nickname foi registrado, mas nÃ£o foi possÃ­vel salvÃ¡-lo neste aparelho.";
+                return "O nickname foi registrado, mas não foi possível salvá-lo neste aparelho.";
             case CANCELLED:
                 return "A conta mudou durante o pedido. Tente novamente.";
             case BUSY:
-                return "Aguarde, jÃ¡ estamos enviando seus dados.";
+                return "Aguarde, já estamos enviando seus dados.";
             default:
-                return "O servidor ESCUNA estÃ¡ com problemas. Tente novamente em instantes.";
+                return "O servidor ESCUNA está com problemas. Tente novamente em instantes.";
         }
     }
 }

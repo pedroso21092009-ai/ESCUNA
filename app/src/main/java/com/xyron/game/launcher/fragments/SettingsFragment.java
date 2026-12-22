@@ -30,6 +30,8 @@ import com.xyron.game.launcher.SplashActivity;
 import com.xyron.game.launcher.AuthActivity;
 import com.xyron.game.launcher.auth.AuthServices;
 import com.xyron.game.launcher.auth.Callback;
+import com.xyron.game.launcher.auth.ProfileInfo;
+import com.xyron.game.launcher.auth.ProfileService;
 import com.xyron.game.launcher.util.ButtonAnimator;
 import com.xyron.game.launcher.util.NicknameStore;
 import com.xyron.game.launcher.util.ServerConfigManager;
@@ -40,6 +42,7 @@ import org.ini4j.Wini;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.TimeZone;
 
 public class SettingsFragment extends Fragment {
 
@@ -47,6 +50,8 @@ public class SettingsFragment extends Fragment {
     private SwitchCompat mKeyboardSwitch;
     private SwitchCompat mVoipSwitch;
     private TextView nicknameValue;
+    // Cada carga do perfil tem um número; respostas de cargas antigas são ignoradas.
+    private int profileLoad;
 
     @Override
     public View onCreateView(LayoutInflater layoutInflater, ViewGroup viewGroup, Bundle bundle) {
@@ -66,13 +71,15 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // Menu lateral de categorias: Jogo, Voz e Manutencao.
+        // Menu lateral de categorias: Meu Perfil, Jogo, Voz e Manutencao.
         final View[] menuItems = {
+                view.findViewById(R.id.settings_menu_profile),
                 view.findViewById(R.id.settings_menu_game),
                 view.findViewById(R.id.settings_menu_voice),
                 view.findViewById(R.id.settings_menu_maintenance)
         };
         final View[] panels = {
+                view.findViewById(R.id.settings_panel_profile),
                 view.findViewById(R.id.settings_panel_game),
                 view.findViewById(R.id.settings_panel_voice),
                 view.findViewById(R.id.settings_panel_maintenance)
@@ -80,7 +87,9 @@ public class SettingsFragment extends Fragment {
         for (int i = 0; i < menuItems.length; i++) {
             final int index = i;
             if (menuItems[i] != null) {
-                menuItems[i].setOnClickListener(v -> selectCategory(menuItems, panels, index));
+                menuItems[i].setOnClickListener(v -> {
+                    selectCategory(menuItems, panels, index);
+                });
             }
         }
         selectCategory(menuItems, panels, 0);
@@ -140,6 +149,95 @@ public class SettingsFragment extends Fragment {
         return view;
     }
 
+    // Preenche o painel Meu Perfil com os dados da sessao e da API.
+    private void loadProfile(View view) {
+        final int load = ++profileLoad;
+        Context context = requireContext().getApplicationContext();
+
+        String saved = AuthServices.sessionManager(context).currentNickname();
+        setProfileText(view, R.id.profile_nickname,
+                saved != null ? saved : "Nao definido");
+        setProfileText(view, R.id.profile_account_id, "Carregando...");
+        setProfileText(view, R.id.profile_created_at, "Carregando...");
+        setProfileText(view, R.id.profile_discord_id, "Nao fornecido pela API");
+        setProfileText(view, R.id.profile_discord, "Carregando...");
+        setProfileText(view, R.id.profile_email, "Carregando...");
+        view.findViewById(R.id.profile_status).setVisibility(View.GONE);
+
+        ProfileService service = AuthServices.profileService(context);
+
+        service.fetch(ProfileService.ACCOUNT_PATH, result -> {
+            if (load != profileLoad || getView() != view) return;
+
+            ProfileInfo.Account account =
+                    ProfileInfo.parseAccount(result.body, TimeZone.getDefault());
+
+            if (account == null) {
+                setProfileText(view, R.id.profile_account_id, "Nao foi possivel carregar");
+                setProfileText(view, R.id.profile_created_at, "Nao foi possivel carregar");
+                showProfileError(view, result.status);
+                return;
+            }
+
+            setProfileText(view, R.id.profile_account_id, account.id);
+            setProfileText(view, R.id.profile_created_at,
+                    account.createdAt != null ? account.createdAt : "Nao disponivel");
+        });
+
+        service.fetch(ProfileService.IDENTITIES_PATH, result -> {
+            if (load != profileLoad || getView() != view) return;
+
+            ProfileInfo.Discord discord = ProfileInfo.parseDiscord(result.body);
+
+            if (discord == null) {
+                setProfileText(view, R.id.profile_discord, "Nao foi possivel carregar");
+                setProfileText(view, R.id.profile_email, "Nao foi possivel carregar");
+                showProfileError(view, result.status);
+                return;
+            }
+
+            if (!discord.linked) {
+                setProfileText(view, R.id.profile_discord, "Nao vinculado");
+                setProfileText(view, R.id.profile_email, "Nenhum e-mail vinculado");
+                return;
+            }
+
+            setProfileText(view, R.id.profile_discord,
+                    discord.username != null ? discord.username : "Nao disponivel");
+
+            String email = discord.emailVerified && discord.email != null
+                    ? discord.email : "Nao disponivel";
+            setProfileText(view, R.id.profile_email, email);
+        });
+    }
+
+    private void setProfileText(View view, int id, String text) {
+        ((TextView) view.findViewById(id)).setText(text);
+    }
+
+    private void showProfileError(View view, ProfileService.Status status) {
+        String message;
+        switch (status) {
+            case SESSION_EXPIRED:
+                message = "Sua sessão expirou. Entre novamente.";
+                break;
+            case NO_CONNECTION:
+                message = "Sem conexão com o servidor. Toque em Meu Perfil para tentar de novo.";
+                break;
+            case TOO_MANY_REQUESTS:
+                message = "Muitas tentativas. Aguarde um minuto e tente de novo.";
+                break;
+            case NOT_CONFIGURED:
+                message = "O servidor ESCUNA não está configurado.";
+                break;
+            default:
+                message = "Erro no servidor. Toque em Meu Perfil para tentar de novo.";
+                break;
+        }
+        setProfileText(view, R.id.profile_status, message);
+        view.findViewById(R.id.profile_status).setVisibility(View.VISIBLE);
+    }
+
     // Mostra o painel da categoria escolhida e destaca o item do menu.
     private void selectCategory(View[] menuItems, View[] panels, int selected) {
         for (int i = 0; i < menuItems.length; i++) {
@@ -168,6 +266,9 @@ public class SettingsFragment extends Fragment {
             ));
         }
         loadNickname();
+        if (getView() != null) {
+            loadProfile(getView());
+        }
     }
 
     private void openSettingsFile() {

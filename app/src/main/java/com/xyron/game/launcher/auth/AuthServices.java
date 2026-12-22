@@ -43,6 +43,13 @@ public final class AuthServices {
         return nicknameService;
     }
 
+    /** Dados do MEU PERFIL, com a mesma sessão, fila de rede e URL do backend. */
+    public static synchronized ProfileService profileService(Context context) {
+        SessionManager sessions = sessionManager(context); // também cria a fila de rede
+        return new ProfileService(sessions, new VolleyProfileApi(queue,
+                () -> BaseUrl.normalize(BuildConfig.ESCUNA_API_BASE_URL)));
+    }
+
     private static synchronized VolleyAuthApi newApi(Context app) {
         if (queue == null) {
             queue = Volley.newRequestQueue(app); // uma fila só para o app todo

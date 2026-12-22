@@ -54,3 +54,8 @@ _backup_*/
 *.backup-*
 *.backup
 *.erro-backup
+
+# Assinatura privada do ESCUNA
+*.jks
+*.keystore
+keystore.properties
